@@ -49,7 +49,13 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          creds: |
+            {
+              "clientId": "${{ fromJSON(secrets.AZURE_CREDENTIALS).appId }}",
+              "clientSecret": "${{ fromJSON(secrets.AZURE_CREDENTIALS).password }}",
+              "tenantId": "${{ fromJSON(secrets.AZURE_CREDENTIALS).tenant }}",
+              "subscriptionId": "${{ vars.AZURE_SUBSCRIPTION_ID }}"
+            }
 
       - name: Get AKS context
         uses: azure/aks-set-context@v4
