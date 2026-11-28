@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: podinfo-alexgc
-  namespace: podinfo-alexgc
+  namespace: demo-alexgc
   labels:
     app.kubernetes.io/name: podinfo-alexgc
 spec:
