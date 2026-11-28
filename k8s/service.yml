@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: podinfo
+  name: podinfo-AlexGC
   namespace: demo
   labels:
-    app.kubernetes.io/name: podinfo
+    app.kubernetes.io/name: podinfo-AlexGC
 spec:
   type: LoadBalancer
   selector:
-    app.kubernetes.io/name: podinfo
+    app.kubernetes.io/name: podinfo-AlexGC
   ports:
     - name: http
       port: 80
