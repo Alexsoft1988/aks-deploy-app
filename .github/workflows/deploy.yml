@@ -76,9 +76,9 @@ jobs:
           kubectl apply -f k8s/service.yml
 
       - name: Wait for rollout
-        run: kubectl rollout status deployment/podinfo --namespace demo-agc --timeout=180s
+        run: kubectl rollout status deployment/podinfo --namespace demo-alexgc --timeout=180s
 
       - name: Show deployment status
         if: always()
         run: |
-          kubectl get deployment,pods,service -n demo-agc
+          kubectl get deployment,pods,service -n demo-alexgc
