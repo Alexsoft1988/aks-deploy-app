@@ -7,7 +7,7 @@ La práctica demuestra Deployments, réplicas, probes, Service de tipo LoadBalan
 ## Arquitectura
 
 - Imagen pública inicial: `stefanprodan/podinfo:6.7.1`
-- Réplicas: 3
+- Réplicas: 2 (ajustadas para la capacidad del nodo del laboratorio)
 - Estrategia: `RollingUpdate`, `maxSurge: 1`, `maxUnavailable: 0`
 - Exposición: Service `LoadBalancer`, puerto 80 hacia el puerto 9898 del contenedor
 - Namespace: `demo`
@@ -43,29 +43,32 @@ az ad sp create-for-rbac \
   --scopes "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>"
 ```
 
-El comando devuelve un JSON con `appId`, `password` y `tenant`. Para el secreto de GitHub, utiliza el formato esperado por `azure/login@v2`:
+El comando devuelve un JSON con los campos `appId`, `displayName`, `password` y `tenant`. El workflow los transforma automáticamente al formato que necesita `azure/login@v2`, por lo que puedes guardar el JSON original sin renombrar sus propiedades:
 
 ```json
 {
-  "clientId": "<appId>",
-  "clientSecret": "<password>",
-  "subscriptionId": "<SUBSCRIPTION_ID>",
-  "tenantId": "<tenant>"
+  "appId": "<appId>",
+  "displayName": "sp-github-aks-deploy-app",
+  "password": "<password>",
+  "tenant": "<tenant>"
 }
 ```
 
-Guarda el JSON completo como **Settings → Secrets and variables → Actions → New repository secret → `AZURE_CREDENTIALS`**. No lo subas al repositorio ni lo pegues en logs.
+Guarda el JSON completo como **Settings → Secrets and variables → Actions → New repository secret → `AZURE_CREDENTIALS`**. No incluyas `subscriptionId` en este secreto: se configura como variable de repositorio. No subas el secreto al repositorio ni lo pegues en logs.
 
 > **Permisos AKS:** el rol Contributor sobre el Resource Group permite gestionar recursos Azure dentro de ese alcance, pero no concede por sí solo permisos Kubernetes. El workflow utiliza credenciales administrativas locales de AKS (`admin: "true"`), por lo que las cuentas locales deben estar habilitadas y la identidad debe poder obtener las credenciales administrativas. Si están deshabilitadas, hay que adaptar el flujo a Microsoft Entra ID y `kubelogin`; no las habilites sin revisar la política de seguridad de tu entorno.
 
 ## 2. Configurar variables del repositorio
 
-En **Settings → Secrets and variables → Actions → Variables**, crea:
+En **Settings → Secrets and variables → Actions → Variables**, crea estas tres variables de repositorio:
 
 | Variable | Valor |
 |---|---|
+| `AZURE_SUBSCRIPTION_ID` | ID de la suscripción de Azure que contiene el clúster |
 | `AZURE_RESOURCE_GROUP` | Resource Group donde está AKS |
 | `AKS_CLUSTER_NAME` | Nombre del clúster AKS |
+
+Puedes obtener la suscripción activa con `az account show --query id -o tsv`. El workflow usa `AZURE_SUBSCRIPTION_ID` junto con los campos del secreto `AZURE_CREDENTIALS` para iniciar sesión.
 
 El Service Principal debe autenticarse en la suscripción que contiene el clúster. Si la política de tu entorno exige un rol específico para leer las credenciales de AKS, asígnalo en el alcance adecuado.
 
@@ -101,7 +104,7 @@ kubectl get deployment,service -n demo
 5. Observa el pipeline y, en otra terminal, ejecuta `kubectl get pods -n demo -w`.
 6. Comprueba el resultado con `kubectl rollout status deployment/podinfo -n demo`.
 
-El Deployment usa `maxUnavailable: 0` y `maxSurge: 1`: Kubernetes intenta mantener las tres réplicas disponibles mientras crea una réplica adicional para sustituir gradualmente las anteriores. Esto reduce interrupciones, pero no garantiza disponibilidad absoluta ante todos los fallos.
+El Deployment usa `maxUnavailable: 0` y `maxSurge: 1`: Kubernetes intenta mantener las dos réplicas disponibles mientras crea una réplica adicional para sustituir gradualmente las anteriores. Esto reduce interrupciones, pero no garantiza disponibilidad absoluta ante todos los fallos.
 
 ## Limpieza
 
