@@ -3,4 +3,4 @@ kind: Namespace
 metadata:
   name: podinfo-AlexGC
   labels:
-    app.kubernetes.io/part-of: aks-deploy-app
+    app.kubernetes.io/part-of: aks-deploy-app-AlexAGC
