@@ -67,8 +67,13 @@ jobs:
       - name: Validate manifests
         run: kubectl apply --dry-run=client -f k8s/
 
-      - name: Apply manifests
-        run: kubectl apply -f k8s/
+      - name: Apply namespace
+        run: kubectl apply -f k8s/namespace.yml
+
+      - name: Apply application manifests
+        run: |
+          kubectl apply -f k8s/deployment.yml
+          kubectl apply -f k8s/service.yml
 
       - name: Wait for rollout
         run: kubectl rollout status deployment/podinfo --namespace demo --timeout=180s
