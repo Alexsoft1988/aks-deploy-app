@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: podinfo-AlexGC
-  namespace: demo
+  namespace: podinfo-AlexGC
   labels:
     app.kubernetes.io/name: podinfo-AlexGC
 spec:
@@ -23,7 +23,7 @@ spec:
     spec:
       terminationGracePeriodSeconds: 10
       containers:
-        - name: podinfo
+        - name: podinfo-AlexGC
           image: stefanprodan/podinfo:6.7.1
           imagePullPolicy: IfNotPresent
           ports:
